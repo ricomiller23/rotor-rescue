@@ -1,0 +1,20 @@
+{
+  "name": "rotor-rescue",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prebuild": "node scripts/verify-build.mjs",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.183.2"
+  },
+  "devDependencies": {
+    "@types/three": "^0.183.2",
+    "typescript": "^5.9.3",
+    "vite": "^6.3.5"
+  }
+}

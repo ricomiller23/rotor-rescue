@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Rotor Rescue</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <canvas id="game-canvas" aria-label="Rotor Rescue 3D game viewport"></canvas>
+
+    <!-- In-Game HUD -->
+    <header id="hud" class="hud hidden" aria-label="Mission telemetry">
+      <div class="hud-left">
+        <div class="hud-chip hud-level">
+          <span class="chip-label">ZONE</span>
+          <span id="hud-level-name" class="chip-value">Desert Canyon</span>
+        </div>
+        <div class="hud-counters">
+          <div class="stat-pill stat-saved" title="Hostages rescued">
+            <span class="stat-label">SAVED</span>
+            <span id="stat-saved" class="stat-num">0</span>
+          </div>
+          <div class="stat-pill stat-aboard" title="Hostages aboard helicopter (capacity 16)">
+            <span class="stat-label">ABOARD</span>
+            <span id="stat-aboard" class="stat-num">0/16</span>
+          </div>
+          <div class="stat-pill stat-lost" title="Hostages lost in crash">
+            <span class="stat-label">LOST</span>
+            <span id="stat-lost" class="stat-num">0</span>
+          </div>
+          <div class="stat-pill stat-killed" title="Hostages killed on ground">
+            <span class="stat-label">KILLED</span>
+            <span id="stat-killed" class="stat-num">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-status-group">
+          <div class="stat-pill" title="Remaining helicopters">
+            <span class="stat-label">CHOPPERS</span>
+            <span id="stat-lives" class="stat-num">3</span>
+          </div>
+          <div class="hull-wrap" title="Helicopter hull integrity">
+            <span class="stat-label">HULL</span>
+            <div class="hull-track">
+              <div id="hull-fill" class="hull-fill"></div>
+            </div>
+          </div>
+          <div class="stat-pill stat-facing" title="Facing direction (Q/E to rotate)">
+            <span class="stat-label">AIM</span>
+            <span id="stat-facing" class="stat-num">LEFT</span>
+          </div>
+          <div class="stat-pill stat-fps" title="Frame rate">
+            <span class="stat-label">FPS</span>
+            <span id="stat-fps" class="stat-num">60</span>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button id="btn-mute" type="button" class="icon-btn" aria-label="Toggle audio mute">
+            🔊
+          </button>
+          <button id="btn-settings" type="button" class="icon-btn" aria-label="Pause and settings">
+            ☰
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Live tactical banner / toast -->
+    <div id="banner" class="banner hidden" role="status" aria-live="polite"></div>
+
+    <!-- Animated Title Screen Overlay -->
+    <main id="title-screen" class="overlay-screen">
+      <div class="title-card">
+        <div class="title-badge">2.5D CEL-SHADED RESCUE ACTION</div>
+        <h1 class="game-title">ROTOR RESCUE</h1>
+        <p class="game-tagline">
+          Breach enemy compounds, touch down softly, and airlift hostages back to home base.
+        </p>
+
+        <div class="selector-row">
+          <div class="selector-block">
+            <span class="selector-label">DEPLOYMENT ZONE</span>
+            <div id="level-picker" class="pill-group" role="group" aria-label="Select starting level">
+              <button type="button" class="choice-btn is-selected" data-level="0">1. Desert</button>
+              <button type="button" class="choice-btn" data-level="1">2. Snow</button>
+              <button type="button" class="choice-btn" data-level="2">3. Night City</button>
+              <button type="button" class="choice-btn" data-level="3">4. Jungle</button>
+            </div>
+          </div>
+
+          <div class="selector-block">
+            <span class="selector-label">GRAPHICS QUALITY</span>
+            <div id="title-quality-picker" class="pill-group" role="group" aria-label="Select graphics quality">
+              <button type="button" class="choice-btn" data-quality="low">Low</button>
+              <button type="button" class="choice-btn" data-quality="med">Med</button>
+              <button type="button" class="choice-btn is-selected" data-quality="high">High</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="title-cta-row">
+          <button id="btn-start" type="button" class="primary-btn">LAUNCH SORTIE</button>
+          <button id="btn-title-help" type="button" class="secondary-btn">CONTROLS</button>
+        </div>
+
+        <p class="controls-hint">
+          Fly: <strong>WASD / Arrows</strong> • Fire: <strong>Space</strong> • Rotate Facing:
+          <strong>Q / E</strong> • Gamepad &amp; Touch Supported
+        </p>
+      </div>
+    </main>
+
+    <!-- Mission Debrief / Cleared / Game Over Overlay -->
+    <section id="debrief-screen" class="overlay-screen hidden" aria-label="Mission debrief">
+      <div class="debrief-card">
+        <div id="debrief-badge" class="title-badge">SORTIE DEBRIEF</div>
+        <h2 id="debrief-title" class="debrief-title">ZONE CLEARED</h2>
+        <p id="debrief-subtitle" class="game-tagline"></p>
+
+        <div id="celebration-row" class="celebration-row" aria-hidden="true">
+          <span class="cheer-icon">🙌</span>
+          <span class="cheer-icon">🚁</span>
+          <span class="cheer-icon">🎉</span>
+          <span class="cheer-icon">🙌</span>
+        </div>
+
+        <div class="debrief-stats">
+          <div class="debrief-stat saved">
+            <span class="stat-label">SAVED</span>
+            <strong id="debrief-saved">0</strong>
+          </div>
+          <div class="debrief-stat lost">
+            <span class="stat-label">LOST</span>
+            <strong id="debrief-lost">0</strong>
+          </div>
+          <div class="debrief-stat killed">
+            <span class="stat-label">KILLED</span>
+            <strong id="debrief-killed">0</strong>
+          </div>
+        </div>
+
+        <div class="title-cta-row">
+          <button id="btn-next-level" type="button" class="primary-btn">NEXT ZONE</button>
+          <button id="btn-retry-level" type="button" class="secondary-btn">RETRY ZONE</button>
+          <button id="btn-return-title" type="button" class="secondary-btn">TITLE MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mobile / Touch On-Screen Controls -->
+    <div id="touch-controls" class="touch-controls hidden" aria-label="Touch flight controls">
+      <div id="touch-stick-base" class="stick-base" aria-label="Flight joystick">
+        <div id="touch-stick-knob" class="stick-knob"></div>
+      </div>
+
+      <div class="touch-right-pad">
+        <div class="touch-turn-row">
+          <button id="touch-rot-left" type="button" class="touch-btn turn-btn" aria-label="Rotate facing left">
+            ⟲ Q
+          </button>
+          <button id="touch-rot-right" type="button" class="touch-btn turn-btn" aria-label="Rotate facing right">
+            E ⟳
+          </button>
+        </div>
+        <button id="touch-fire" type="button" class="touch-btn fire-btn" aria-label="Fire autocannon">
+          FIRE
+        </button>
+      </div>
+    </div>
+
+    <!-- Native Modal Dialog for Pause, Settings & Controls -->
+    <dialog id="settings-dialog" closedby="any" aria-labelledby="settings-dialog-title">
+      <div class="dialog-inner">
+        <div class="dialog-header">
+          <h1 id="settings-dialog-title">FLIGHT DECK &amp; SETTINGS</h1>
+          <form method="dialog">
+            <button type="submit" value="resume" class="icon-btn" aria-label="Close dialog">✕</button>
+          </form>
+        </div>
+
+        <div class="dialog-section">
+          <span class="selector-label">GRAPHICS QUALITY</span>
+          <div id="dialog-quality-picker" class="pill-group">
+            <button type="button" class="choice-btn" data-quality="low">Low</button>
+            <button type="button" class="choice-btn" data-quality="med">Med</button>
+            <button type="button" class="choice-btn" data-quality="high">High</button>
+          </div>
+        </div>
+
+        <div class="dialog-section">
+          <span class="selector-label">TOUCH CONTROLS OVERLAY</span>
+          <div class="pill-group">
+            <button id="btn-toggle-touch" type="button" class="choice-btn">Auto / Toggle On-Screen Pad</button>
+          </div>
+        </div>
+
+        <div class="dialog-section controls-grid">
+          <div><strong>WASD / Arrows</strong><span>Fly Helicopter</span></div>
+          <div><strong>Space / A / RT</strong><span>Fire Autocannon</span></div>
+          <div><strong>Q / E / LB / RB</strong><span>Rotate Facing (Left / Front / Right)</span></div>
+          <div><strong>Facing Front</strong><span>Fire Downward at Ground Targets</span></div>
+          <div><strong>P / Esc</strong><span>Pause Menu</span></div>
+          <div><strong>M</strong><span>Mute / Unmute Procedural Audio</span></div>
+        </div>
+
+        <form method="dialog" class="dialog-footer">
+          <button type="submit" value="resume" class="primary-btn" autofocus>RESUME</button>
+          <button type="submit" value="restart" class="secondary-btn">RESTART ZONE</button>
+          <button type="submit" value="title" class="secondary-btn">TITLE SCREEN</button>
+        </form>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
