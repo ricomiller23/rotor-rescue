@@ -110,9 +110,9 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
     weatherCount: 200,
   },
   high: {
-    pixelRatioCap: 2.0,
+    pixelRatioCap: 1.5,
     shadows: true,
-    shadowMapSize: 2048,
+    shadowMapSize: 1024,
     useComposer: true,
     useBloom: true,
     useDof: true,

@@ -639,6 +639,7 @@ export class WorldEnvironment {
 
     // Grass swaying + flattening under helicopter rotor downwash!
     for (const g of this.grassBlades) {
+      if (Math.abs(g.x - cameraX) > 36) continue;
       const dx = g.x - heliPos.x;
       let targetRot = g.baseRotZ + Math.sin(this.elapsed * 2.6 + g.phase) * 0.14;
       if (Math.abs(dx) < 7.5 && heliPos.y < 10) {

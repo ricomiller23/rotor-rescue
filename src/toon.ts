@@ -237,7 +237,7 @@ export class AnimeRenderPipeline {
     this.composer.addPass(renderPass);
 
     this.bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      new THREE.Vector2(Math.floor(window.innerWidth * 0.5), Math.floor(window.innerHeight * 0.5)),
       0.34, // subtle bloom on explosions & muzzle flashes
       0.42,
       0.82
@@ -280,7 +280,7 @@ export class AnimeRenderPipeline {
     this.renderer.setSize(width, height, false);
     this.composer.setPixelRatio(dpr);
     this.composer.setSize(width, height);
-    this.bloomPass.setSize(width, height);
+    this.bloomPass.setSize(Math.floor(width * 0.5), Math.floor(height * 0.5));
     this.gradePass.uniforms.uResolution.value.set(width * dpr, height * dpr);
   }
 
